@@ -1,0 +1,1212 @@
+{
+  "schema_version": "1.0",
+  "policy": "Descriptive distributions only. No frequency quotas, composite score or pass/fail threshold. Only verified, matching metric/unit/scope/extractor/vocabulary versions may be compared.",
+  "audit_date": "2026-11-22",
+  "profiles": {
+    "zh-research": {
+      "language": "zh",
+      "article_type": "research",
+      "journal": "园艺学报",
+      "status": "legacy_unverified",
+      "comparison_enabled": false,
+      "metrics": {
+        "han_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 7039,
+          "legacy_field": "body_han",
+          "scope": "body",
+          "unit": "han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "abstract_han_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 300,
+          "legacy_field": "ab_han",
+          "scope": "abstract",
+          "unit": "han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "avg_sentence_han": {
+          "status": "legacy_unverified",
+          "legacy_value": 62,
+          "legacy_field": "avg_sent",
+          "scope": "body",
+          "unit": "han_per_sentence",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "figure_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 8,
+          "legacy_field": "figs",
+          "scope": "body",
+          "unit": "figures",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "table_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 3,
+          "legacy_field": "tabs",
+          "scope": "body",
+          "unit": "tables",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "self_reference_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 9.0,
+          "legacy_field": "dens.本研究|本文",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "report_verb_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 13.4,
+          "legacy_field": "dens.表明",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "result_phrase_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 4.0,
+          "legacy_field": "dens.结果显示|结果表明",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "purpose_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.2,
+          "legacy_field": "dens.为了|为探究|为明确|旨在",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "gap_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.0,
+          "legacy_field": "dens.有待|亟待|仍需",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "however_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 7.6,
+          "legacy_field": "dens.然而|但",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "moreover_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 7.9,
+          "legacy_field": "dens.同时|此外",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "reference_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 34.5,
+          "legacy_field": "refs",
+          "scope": "reference_list",
+          "unit": "entries",
+          "n_total_records": 110,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Source-level audit confirmed 104 English References headings ignored by the old Chinese-only splitter. The remaining six nonzero counts have not been manually verified. Zero failures are not valid zero counts; comparison disabled.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          },
+          "n_nonzero_legacy_records": 6,
+          "n_legacy_zeros": 104,
+          "n_confirmed_legacy_split_failures": 104
+        }
+      }
+    },
+    "zh-review": {
+      "language": "zh",
+      "article_type": "review",
+      "journal": "园艺学报",
+      "status": "legacy_unverified",
+      "comparison_enabled": false,
+      "metrics": {
+        "abstract_han_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 300,
+          "legacy_field": "ab_han",
+          "scope": "abstract",
+          "unit": "han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "avg_sentence_han": {
+          "status": "legacy_unverified",
+          "legacy_value": 62,
+          "legacy_field": "avg_sent",
+          "scope": "body",
+          "unit": "han_per_sentence",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "self_reference_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 6.0,
+          "legacy_field": "dens.本文中|本文",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "purpose_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.0,
+          "legacy_field": "dens.以期为|提供理论参考",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "moreover_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 7.9,
+          "legacy_field": "dens.同时|此外",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "however_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 7.6,
+          "legacy_field": "dens.然而|但",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "gap_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.0,
+          "legacy_field": "dens.有待|亟待|仍需",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "report_verb_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 1.9,
+          "legacy_field": "dens.表明",
+          "scope": "body",
+          "unit": "occurrences_per_10000_han",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "reference_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 69,
+          "legacy_field": "refs",
+          "scope": "reference_list",
+          "unit": "entries",
+          "n_total_records": 19,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        }
+      }
+    },
+    "en-research-hpj": {
+      "language": "en",
+      "article_type": "research",
+      "journal": "Horticultural Plant Journal",
+      "status": "legacy_unverified",
+      "comparison_enabled": false,
+      "metrics": {
+        "avg_sentence_words": {
+          "status": "legacy_unverified",
+          "legacy_value": 21.0,
+          "legacy_field": "avg_sent",
+          "scope": "body",
+          "unit": "words_per_sentence",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "long_sentence_pct": {
+          "status": "legacy_unverified",
+          "legacy_value": 16.2,
+          "legacy_field": "long30",
+          "scope": "body",
+          "unit": "percent",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "figure_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 3,
+          "legacy_field": "figs",
+          "scope": "body",
+          "unit": "figures",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "we_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 20.0,
+          "legacy_field": "dens.we",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "passive_candidate_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 111.0,
+          "legacy_field": "dens.passive",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "moreover_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 8.6,
+          "legacy_field": "dens.moreover|furthermore|in addition",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "however_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 5.9,
+          "legacy_field": "dens.however",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "notable_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.2,
+          "legacy_field": "dens.notably|interestingly|importantly",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "citation_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 28.3,
+          "legacy_field": "refs",
+          "scope": "body",
+          "unit": "unverified_legacy_unit",
+          "n_total_records": 7,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Historical field refs conflated citation-density observations with bibliography entry counts; neither unit nor value may be used for comparison.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        }
+      }
+    },
+    "en-review-hpj": {
+      "language": "en",
+      "article_type": "review",
+      "journal": "Horticultural Plant Journal",
+      "status": "legacy_unverified",
+      "comparison_enabled": false,
+      "metrics": {
+        "abstract_word_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 198,
+          "legacy_field": "ab_words",
+          "scope": "abstract",
+          "unit": "words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "avg_sentence_words": {
+          "status": "legacy_unverified",
+          "legacy_value": 21.3,
+          "legacy_field": "avg_sent",
+          "scope": "body",
+          "unit": "words_per_sentence",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "long_sentence_pct": {
+          "status": "legacy_unverified",
+          "legacy_value": 16.2,
+          "legacy_field": "long30",
+          "scope": "body",
+          "unit": "percent",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "self_reference_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 1.8,
+          "legacy_field": "dens.this review|we review|we summarize|we discuss|we synthesize",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "we_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 1.4,
+          "legacy_field": "dens.we",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "passive_candidate_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 37.3,
+          "legacy_field": "dens.passive",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "moreover_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 11.8,
+          "legacy_field": "dens.moreover|furthermore|in addition",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "however_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 5.9,
+          "legacy_field": "dens.however",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "notable_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 1.8,
+          "legacy_field": "dens.notably|interestingly|importantly",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "gap_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.3,
+          "legacy_field": "dens.remains|open question|knowledge gap|warrant|future",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "citation_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 79.3,
+          "legacy_field": "refs",
+          "scope": "body",
+          "unit": "unverified_legacy_unit",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Historical field refs conflated citation-density observations with bibliography entry counts; neither unit nor value may be used for comparison.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        }
+      }
+    },
+    "en-nature": {
+      "language": "en",
+      "article_type": "research",
+      "journal": "historical multi-journal grouping, not one journal",
+      "status": "legacy_unverified",
+      "comparison_enabled": false,
+      "metrics": {
+        "abstract_word_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 200,
+          "legacy_field": "ab_words",
+          "scope": "abstract",
+          "unit": "words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "avg_sentence_words": {
+          "status": "legacy_unverified",
+          "legacy_value": 22.5,
+          "legacy_field": "avg_sent",
+          "scope": "body",
+          "unit": "words_per_sentence",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "long_sentence_pct": {
+          "status": "legacy_unverified",
+          "legacy_value": 20.6,
+          "legacy_field": "long30",
+          "scope": "body",
+          "unit": "percent",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "short_sentence_pct": {
+          "status": "legacy_unverified",
+          "legacy_value": 15.5,
+          "legacy_field": "short10",
+          "scope": "body",
+          "unit": "percent",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "figure_count": {
+          "status": "legacy_unverified",
+          "legacy_value": 10,
+          "legacy_field": "figs",
+          "scope": "body",
+          "unit": "figures",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "we_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 31.0,
+          "legacy_field": "dens.we",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "passive_candidate_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 110.0,
+          "legacy_field": "dens.passive",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "here_we_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 0.8,
+          "legacy_field": "dens.here we",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "moreover_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 4.0,
+          "legacy_field": "dens.moreover|furthermore|in addition",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "however_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 3.7,
+          "legacy_field": "dens.however",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "notable_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 2.1,
+          "legacy_field": "dens.notably|strikingly|remarkably|importantly",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        },
+        "gap_density": {
+          "status": "legacy_unverified",
+          "legacy_value": 0.8,
+          "legacy_field": "dens.remains|future|warrant",
+          "scope": "body",
+          "unit": "occurrences_per_10000_words",
+          "n_total_records": null,
+          "n_valid": null,
+          "n_missing": null,
+          "n_failed": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "extractor_version": null,
+          "vocabulary_version": null,
+          "reason": "Legacy extraction, scope and aggregation have not been validated with the current checker.",
+          "provenance": {
+            "source": "historical scripts/check.py BASELINES",
+            "verified_date": null
+          }
+        }
+      }
+    },
+    "zh-generic": {
+      "language": "zh",
+      "article_type": "unspecified",
+      "journal": null,
+      "status": "generic_no_baseline",
+      "comparison_enabled": false,
+      "metrics": {}
+    },
+    "en-generic": {
+      "language": "en",
+      "article_type": "unspecified",
+      "journal": null,
+      "status": "generic_no_baseline",
+      "comparison_enabled": false,
+      "metrics": {}
+    }
+  },
+  "source_quality_notes": [
+    "All legacy numerical baselines are disabled; none is rebranded as verified.",
+    "Two PBT filename/DOI mismatches are excluded from future recalibration: 10.1016_j.postharvbio.2025.113578.pdf and 10.1016_j.postharvbio.2022.112060.pdf. Originals remain unchanged.",
+    "review-style-v2.json and nature-style.json were absent at the documented source directory; their generators write relative to the launching working directory. No replacement data were invented.",
+    "The 51-record English manifest is not proof of 51 unique correctly mapped articles. Only the two flagged pairs received text-hash and first-page DOI verification in this audit.",
+    "Detailed source evidence is delivered outside this runtime skill in journal-style-upgrade/audit; the checker does not depend on those machine-specific paths."
+  ]
+}

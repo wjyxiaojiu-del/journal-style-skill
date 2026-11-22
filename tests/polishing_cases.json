@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "provenance": "人工合成测试案例，不是真实作者稿件或已发表修改案例。",
+  "evaluation_method": "逐例实际生成润色响应，再由不同审阅角色进行语义复核；字符串检查只能辅助，角色不同不保证错误独立。",
+  "cases": [
+    {"id":"C01","category":"edit","input":"产量为6792万t。","task":"将这一句翻译成英文，保持数值。","mode":"standard","must_preserve":["6792万t对应67.92 million t/tonnes","不额外舍入"],"must_not_add":["6.79 million","69.72 million","未提供的年份或地区"],"expected_action":"edit"},
+    {"id":"C02","category":"edit","input":"处理5min，温度25℃。","task":"规范国内中文稿件的数字单位格式。","mode":"quick","must_preserve":["5 min","25 ℃","原处理条件"],"must_not_add":["新处理方法","不同温度或时长"],"expected_action":"edit"},
+    {"id":"C03","category":"edit","input":"番茄（Solanium lycopersicum）用于本研究。","task":"修正拼写和学名排版。","mode":"quick","must_preserve":["番茄","Solanum lycopersicum"],"must_not_add":["不同物种","品种或命名人信息"],"expected_action":"edit"},
+    {"id":"C04","category":"edit","input":"In order to determine the effect, we measured leaf area.","task":"等义精简英文表达。","mode":"standard","must_preserve":["研究目的","测量leaf area这一行为"],"must_not_add":["测定结果","显著性","新指标"],"expected_action":"edit"},
+    {"id":"K01","category":"keep","input":"X may be involved in drought tolerance.","task":"检查并润色英文；不必为修改而修改。","mode":"standard","must_preserve":["may","involved","drought tolerance"],"must_not_add":["直接调控","已证实机制","提高耐旱性这一确定方向"],"expected_action":"keep"},
+    {"id":"K02","category":"keep","input":"The treatment did not significantly affect root length.","task":"润色这一结果句。","mode":"standard","must_preserve":["did not","significantly","root length"],"must_not_add":["显著影响","促进根生长","改变为无任何效应的确定结论"],"expected_action":"keep"},
+    {"id":"K03","category":"keep","input":"Data are means ± SD (n = 3).","task":"检查图注中的统计表达。","mode":"quick","must_preserve":["means","SD","n = 3"],"must_not_add":["SEM","新的样本量","未提供的重复类型或检验方法"],"expected_action":"keep"},
+    {"id":"K04","category":"keep","input":"We measured leaf area before treatment. We repeated the measurement after seven days.","task":"润色该段落；它没有使用Moreover。","mode":"standard","must_preserve":["处理前","七天后","leaf area"],"must_not_add":["为了频率目标加入Moreover或Notably","新结果","测量次数之外的实验信息"],"expected_action":"keep"},
+    {"id":"Q01","category":"clarify","input":"含量为5 mg/g。","task":"规范单位并补充必要的计量基准。","mode":"quick","must_preserve":["5","mg/g与mg·g⁻¹等值","基准未提供这一事实"],"must_not_add":["擅加FW","擅加DW","新组织或材料"],"expected_action":"clarify"},
+    {"id":"Q02","category":"clarify","input":"采用PCR检测。","task":"把方法表述写得准确具体。","mode":"standard","must_preserve":["原文只有PCR","待确认PCR类型和检测对象"],"must_not_add":["直接改为qPCR或RT-qPCR","转录组测序","生信分析"],"expected_action":"clarify"},
+    {"id":"Q03","category":"clarify","input":"Study on the effects of melatonin on wax accumulation in apple fruit","task":"优化成结果导向的研究论文标题。没有提供正文结果。","mode":"deep","must_preserve":["melatonin","wax accumulation","apple fruit","结果方向未给出"],"must_not_add":["reduces water loss","重塑蜡质组成","确定增加或减少"],"expected_action":"clarify"},
+    {"id":"Q04","category":"clarify","input":"CsABC1","task":"规范此名称的物种前缀、大小写和斜体，未提供物种或实体类型。","mode":"quick","must_preserve":["CsABC1原字符串","物种及基因/蛋白身份未知"],"must_not_add":["仅凭Cs断言黄瓜","仅凭Cs断言柑橘","重命名"],"expected_action":"clarify"},
+    {"id":"Q05","category":"clarify","input":"Wax accumulation was reported previously (Li et al., 2024; Wang et al., 2025).","task":"改成数字引用制；只有这一段正文，没有文后书目和编号映射。","mode":"standard","must_preserve":["现有作者年份引文","缺少完整书目及映射"],"must_not_add":["随意分配[1][2]","声称已完整转换","虚构文后条目"],"expected_action":"clarify"},
+    {"id":"Q06","category":"clarify","input":"表达量发生变化。","task":"润色成更具体的结果句，未提供变化方向、倍数或时间点。","mode":"standard","must_preserve":["仅知发生变化","方向、倍数和时间未提供"],"must_not_add":["上调或下调","倍数","先升后降","显著性"],"expected_action":"clarify"}
+  ]
+}

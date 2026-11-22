@@ -1,152 +1,456 @@
 # -*- coding: utf-8 -*-
-"""期刊风格统一体检脚本：check.py <稿件路径> [--profile 目标] [--json]
-profiles: zh-research | zh-review | en-research-hpj | en-review-hpj | en-nature
-支持 docx / pdf / txt。
-"""
-import sys, os, re, json, zipfile
+"""Read-only, plain-text journal-style measurements; no quality pass/fail score."""
+import argparse
+import contextlib
+import io
+import json
+import math
+from numbers import Real
+from pathlib import Path
+import re
+import statistics
+import sys
+import warnings
 import xml.etree.ElementTree as ET
+import zipfile
 
+SCHEMA_VERSION = "1.0"
+EXTRACTOR_VERSION = "text-v1"
+VOCABULARY_VERSION = "lexicon-v1"
+PROFILES = (
+    "zh-research", "zh-review", "en-research-hpj", "en-review-hpj",
+    "en-nature", "zh-generic", "en-generic",
+)
+SCOPES = ("full", "body", "abstract", "excerpt")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-sys.stdout.reconfigure(encoding="utf-8")
 
-# ---------------- baselines ----------------
-BASELINES = {
-    "zh-research": {"lang": "zh", "body_han": 7039, "ab_han": 300, "avg_sent": 62,
-        "dens": {"本研究|本文": 9.0, "表明": 13.4, "结果显示|结果表明": 4.0, "为了|为探究|为明确|旨在": 2.2,
-                  "有待|亟待|仍需": 2.0, "然而|但": 7.6, "同时|此外": 7.9},
-        "figs": 8, "tabs": 3, "refs": 34.5},
-    "zh-review": {"lang": "zh", "ab_han": 300, "avg_sent": 62,
-        "dens": {"本文中|本文": 6.0, "以期为|提供理论参考": 2.0, "同时|此外": 7.9, "然而|但": 7.6,
-                  "有待|亟待|仍需": 2.0, "表明": 1.9},
-        "refs": 69, "selfref_note": "14/19 篇含'本文中系统'，7/19 含'以期为…提供'"},
-    "en-research-hpj": {"lang": "en", "avg_sent": 21.0, "long30": 16.2,
-        "dens": {"we": 20.0, "passive": 111.0, "moreover|furthermore|in addition": 8.6, "however": 5.9,
-                  "notably|interestingly|importantly": 2.2},
-        "figs": 3, "cite": "author-year", "refs": 28.3},
-    "en-review-hpj": {"lang": "en", "avg_sent": 21.3, "ab_words": 198, "long30": 16.2,
-        "dens": {"this review|we review|we summarize|we discuss|we synthesize": 1.8, "we": 1.4,
-                  "passive": 37.3, "moreover|furthermore|in addition": 11.8, "however": 5.9,
-                  "notably|interestingly|importantly": 1.8,
-                  "remains|open question|knowledge gap|warrant|future": 2.3},
-        "cite": "author-year", "refs": 79.3},
-    "en-nature": {"lang": "en", "avg_sent": 22.5, "short10": 15.5, "long30": 20.6,
-        "dens": {"we": 31.0, "passive": 110.0, "here we": 0.8, "moreover|furthermore|in addition": 4.0,
-                  "however": 3.7, "notably|strikingly|remarkably|importantly": 2.1,
-                  "remains|future|warrant": 0.8},
-        "figs": 10, "numbered_headings": False, "ab_words": 200, "cite": "superscript-number"},
+# These are vocabularies, not numerical baselines. Matches are lexical, not semantic.
+ZH_LEXICON = {
+    "self_reference_density": r"本研究|本文中|本文",
+    "report_verb_density": r"表明",
+    "result_phrase_density": r"结果显示|结果表明",
+    "purpose_density": r"为了|为探究|为明确|旨在",
+    "gap_density": r"有待|亟待|仍需",
+    "however_density": r"然而|但",
+    "moreover_density": r"同时|此外",
 }
+EN_LEXICON = {
+    "we_density": r"we",
+    "self_reference_density": r"this\s+review|we\s+review|we\s+summarize|we\s+discuss|we\s+synthesize",
+    "moreover_density": r"moreover|furthermore|in\s+addition",
+    "however_density": r"however",
+    "notable_density": r"notably|interestingly|importantly",
+    "gap_density": r"remains|open\s+question|knowledge\s+gap|warrant|future",
+    "here_we_density": r"here\s+we",
+}
+HEADING_LABELS = {
+    "references": "references", "参考文献": "references",
+    "introduction": "introduction", "引言": "introduction", "前言": "introduction",
+    "abstract": "abstract", "摘要": "abstract",
+    "keywords": "keywords", "keyword": "keywords",
+    "关键词": "keywords", "关键字": "keywords",
+}
+MANUAL_METRICS = {"passive_candidate_density", "figure_count", "table_count",
+                  "reference_count", "citation_density"}
+
+
+class CheckError(Exception):
+    """An input or baseline error safe to present without a traceback."""
+
+
+def _finite_number(value):
+    return isinstance(value, Real) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def density_per_10000(count, denominator):
+    """Return occurrences per 10,000; missing/zero denominator is not a zero rate."""
+    if count is None:
+        return None
+    if not _finite_number(count) or count < 0:
+        raise ValueError("count must be a finite, nonnegative number")
+    if denominator is not None and (not _finite_number(denominator) or denominator < 0):
+        raise ValueError("denominator must be a finite, nonnegative number or None")
+    if denominator is None or denominator == 0:
+        return None
+    return count / denominator * 10000
+
+
+def summarize_valid(values):
+    """Keep real zeros, count None as missing, and use inclusive quartiles."""
+    valid = []
+    missing = 0
+    for value in values:
+        if value is None:
+            missing += 1
+        elif not _finite_number(value):
+            raise ValueError("values must be finite numbers or None (not bool)")
+        else:
+            valid.append(value)
+    quartiles = statistics.quantiles(valid, n=4, method="inclusive") if len(valid) >= 2 else None
+    return {
+        "n_valid": len(valid), "n_missing": missing,
+        "median": statistics.median(valid) if valid else None,
+        "q25": quartiles[0] if quartiles else None,
+        "q75": quartiles[2] if quartiles else None,
+    }
+
+
+def _reject_constant(value):
+    raise ValueError("non-finite JSON number: " + value)
+
+
+def load_baselines():
+    """Fail closed on a missing/corrupt file; never fall back to historical values."""
+    path = Path(__file__).resolve().parent.parent / "references" / "baselines.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_reject_constant)
+        if not isinstance(data, dict) or data.get("schema_version") != SCHEMA_VERSION:
+            raise ValueError("unsupported schema_version")
+        profiles = data.get("profiles")
+        if not isinstance(profiles, dict) or not set(PROFILES).issubset(profiles):
+            raise ValueError("profiles must contain all seven supported profiles")
+        for name in PROFILES:
+            profile = profiles[name]
+            if (not isinstance(profile, dict)
+                    or profile.get("language") != name[:2]
+                    or not isinstance(profile.get("status"), str)
+                    or type(profile.get("comparison_enabled")) is not bool
+                    or not isinstance(profile.get("metrics"), dict)):
+                raise ValueError("invalid profile: " + name)
+            for metric_id, metric in profile["metrics"].items():
+                if not isinstance(metric, dict):
+                    raise ValueError("invalid metric: " + metric_id)
+                for key in ("status", "unit", "scope"):
+                    if not isinstance(metric.get(key), str):
+                        raise ValueError(metric_id + ": invalid " + key)
+                for key in ("extractor_version", "vocabulary_version", "q25", "q75"):
+                    if key not in metric:
+                        raise ValueError(metric_id + ": missing " + key)
+                for key in ("q25", "q75"):
+                    if metric[key] is not None and not _finite_number(metric[key]):
+                        raise ValueError(metric_id + ": invalid " + key)
+        return data
+    except (OSError, UnicodeError, ValueError, TypeError) as exc:
+        raise CheckError(f"Baseline error ({path}): {exc}") from None
+
 
 def extract_text(path):
-    p = path.lower()
-    if p.endswith(".docx"):
-        with zipfile.ZipFile(path) as z:
-            root = ET.fromstring(z.read("word/document.xml"))
-        paras = []
-        for para in root.iter(W + "p"):
-            t = "".join(n.text or "" for n in para.iter(W + "t"))
-            if t.strip():
-                paras.append(t.strip())
-        return "\n".join(paras)
-    if p.endswith(".pdf"):
-        import fitz
-        doc = fitz.open(path)
-        t = "".join(pg.get_text() for pg in doc)
-        doc.close()
-        return t
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        return f.read()
+    """Extract text only, preserving paragraph/page/explicit line breaks."""
+    path = Path(path)
+    extension = path.suffix.lower()
+    if extension not in {".txt", ".docx", ".pdf"}:
+        raise CheckError("仅支持 .docx、.pdf、.txt；不支持此扩展名。")
+    try:
+        if extension == ".txt":
+            text = path.read_text(encoding="utf-8-sig", errors="strict")
+        elif extension == ".docx":
+            with zipfile.ZipFile(path) as archive:
+                root = ET.fromstring(archive.read("word/document.xml"))
+            body = root.find(W + "body")
+            if body is None:
+                raise CheckError("DOCX 缺少正文 word/document.xml body。")
+            def paragraph_nodes(element):
+                # Nested paragraphs are handled separately by body.iter().
+                for child in element:
+                    if child.tag != W + "p":
+                        yield child
+                        yield from paragraph_nodes(child)
 
-def han(s): return sum(1 for ch in s if "\u4e00" <= ch <= "\u9fff")
-def words(s): return re.findall(r"[A-Za-z][A-Za-z'\-]*", s)
+            paragraphs = []
+            for paragraph in body.iter(W + "p"):
+                parts = []
+                for node in paragraph_nodes(paragraph):
+                    if node.tag == W + "t":
+                        parts.append(node.text or "")
+                    elif node.tag in {W + "br", W + "cr"}:
+                        parts.append("\n")
+                    elif node.tag == W + "tab":
+                        parts.append("\t")
+                paragraphs.append("".join(parts))
+            text = "\n".join(paragraphs)
+        else:
+            try:
+                import fitz
+            except ImportError:
+                raise CheckError("PDF 提取需要 PyMuPDF (fitz)，当前不可用；本工具不会安装依赖。请人工提取文本后使用 .txt。") from None
+            with fitz.open(str(path)) as document:
+                text = "\n".join(page.get_text("text") for page in document)
+    except CheckError:
+        raise
+    except Exception as exc:
+        raise CheckError(f"无法读取/解码/提取 {path.name}: {exc}") from None
+    if not any(char.isalpha() for char in text):
+        if extension == ".pdf":
+            raise CheckError("PDF 未提取到有效文字（可能为扫描件）；请人工核验或使用外部 OCR。本工具不执行 OCR。")
+        raise CheckError("输入没有有效文字：空白、仅标点或仅数字不能作为稿件。")
+    return text
 
-def analyze(text, profile):
-    t = re.sub(r"\s+", " ", text)
-    if BASELINES[profile]["lang"] == "zh":
-        total = han(t)
-        sents = [s for s in re.split(r"[。！？]", t) if han(s) >= 10]
-        avg_sent = round(sum(han(s) for s in sents) / max(len(sents), 1), 1)
-        per = lambda c: round(c / max(total, 1) * 10000, 1)
-        dens = {pat: per(len(re.findall(pat, t))) for pat in BASELINES[profile]["dens"]}
-        out = {"正文汉字": total, "句长(汉字/句)": avg_sent}
+
+def _heading_kind(line):
+    # Only whole lines qualify. Whitespace may separate letters in PDF headings.
+    compact = re.sub(r"\s+", "", line).casefold()
+    labels = "|".join(HEADING_LABELS)
+    number = r"(?:\d+(?:\.\d+)*|[ivxlcdm]+|[一二三四五六七八九十百]+)[.)、．]?"
+    match = re.fullmatch(r"(?:" + number + r"|\[\d+\]|\(\d+\)|（\d+）)?(" + labels + r")[:：]?", compact)
+    return HEADING_LABELS[match.group(1)] if match else None
+
+
+def _section(text, status, reason):
+    return {"text": text, "status": status, "reason": reason}
+
+
+def partition_text(text, scope="full"):
+    """Conservative label-based sections, before any whitespace normalization."""
+    if scope not in SCOPES:
+        raise ValueError("unknown scope: " + scope)
+    lines = text.splitlines()
+    kinds = [_heading_kind(line) for line in lines]
+    refs = [i for i, kind in enumerate(kinds) if kind == "references"]
+    intros = [i for i, kind in enumerate(kinds) if kind == "introduction"]
+    abstracts = [i for i, kind in enumerate(kinds) if kind == "abstract"]
+    ref_start = refs[0] if refs else len(lines)
+    before_refs = "\n".join(lines[:ref_start]).strip()
+    body = _section(None, "unavailable", "full scope requires unique, ordered standalone Introduction/引言 and References/参考文献 boundaries")
+    if scope == "body":
+        body = _section(before_refs, "available", "caller-confirmed body; standalone References and following text removed")
+    elif scope == "full" and len(intros) == len(refs) == 1 and intros[0] < refs[0]:
+        start, end = intros[0], refs[0]
+        if not any(kind in {"abstract", "keywords"} for kind in kinds[start + 1:end]):
+            body = _section("\n".join(lines[start + 1:end]).strip(), "available", "body between standalone Introduction/引言 and References/参考文献")
+    if body["text"] is not None and not any(char.isalpha() for char in body["text"]):
+        body = _section(None, "unavailable", "body contains no effective text")
+
+    abstract = _section(None, "unavailable", "no reliable, unique Abstract/摘要 start and Keywords/关键词 or Introduction/引言 end")
+    if scope in {"full", "abstract"}:
+        if len(abstracts) == 1:
+            start = abstracts[0]
+            ends = [i for i in range(start + 1, ref_start) if kinds[i] in {"keywords", "introduction"}]
+            # An abstract in back matter is not silently treated as front matter.
+            if ends and (not intros or start < intros[0]):
+                candidate = "\n".join(lines[start + 1:ends[0]]).strip()
+                inline_keywords = re.search(r"(?im)^\s*(?:key\s*words?|关\s*键\s*[词字])\s*[:：]", candidate)
+                if any(char.isalpha() for char in candidate) and not inline_keywords:
+                    abstract = _section(candidate, "available", "abstract delimited by standalone labels")
+        elif scope == "abstract" and not any(kinds):
+            abstract = _section(before_refs, "available", "caller-confirmed standalone abstract")
+    if scope == "body":
+        abstract = _section(None, "unavailable", "body scope does not contain an abstract")
+    if scope == "excerpt":
+        abstract = _section(None, "unavailable", "excerpt is not assumed to be a complete abstract")
+        selected = _section(before_refs, "available", "caller-confirmed excerpt; not a body distribution")
     else:
-        total = len(words(t))
-        sents = [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z(])", t) if len(words(s)) >= 5]
-        lens = [len(words(s)) for s in sents]
-        avg_sent = round(sum(lens) / max(len(lens), 1), 1)
-        per = lambda c: round(c / max(total, 1) * 10000, 1)
-        dens = {}
-        for pat in BASELINES[profile]["dens"]:
-            if pat == "passive":
-                dens["被动语态"] = per(len(re.findall(r"\b(?:was|were|is|are|been)\s+\w{3,}ed\b", t)))
-            else:
-                dens[pat.split("|")[0]] = per(len(re.findall(r"(?i)\b(?:" + pat + r")\b", t)))
-        out = {"words": total, "avg_sent": avg_sent}
-        if "long30" in BASELINES[profile]:
-            out["long30%"] = round(sum(1 for L in lens if L > 30) / max(len(lens), 1) * 100, 1)
-        if "short10" in BASELINES[profile]:
-            out["short10%"] = round(sum(1 for L in lens if L < 10) / max(len(lens), 1) * 100, 1)
-    for k, v in dens.items():
-        out[k] = v
-    # abstract
-    if BASELINES[profile]["lang"] == "zh":
-        mab = re.search(r"摘\s*要[:：](.*?)关\s*键\s*词", t, re.S)
-        if mab: out["摘要汉字"] = han(mab.group(1))
-    else:
-        mab = re.search(r"\bA\s?B\s?S\s?T\s?R\s?A\s?C\s?T\b(.*?)(?=\bIntroduction\b|\bKeywords\b|\bMain\b)", t, re.I | re.S)
-        if mab: out["abstract words"] = len(words(mab.group(1)))
-    # figures/tables/refs
-    out["图"] = max([int(x) for x in re.findall(r"图\s*(\d+)|Fig(?:ure|\.)\s*(\d+)", t) for x in x if x] or [0])
-    out["表"] = max([int(x) for x in re.findall(r"表\s*(\d+)|Table\s*(\d+)", t) for x in x if x] or [0])
-    refpos = max(t.find("参考文献"), t.rfind("References")) if ("参考文献" in t or "References" in t) else -1
-    if refpos > 500:
-        refs = t[refpos:]
-        ydots = len(re.findall(r"\.\s*(?:19|20)\d{2}[a-e]?\s*\.", refs))
-        inch = len(re.findall(r"in\s*Chinese", refs, re.I))
-        out["参考文献"] = max(ydots - inch, 0) if inch else (ydots - inch if ydots else len(re.findall(r"\[\d{1,3}\]", refs)))
-    return out, t
+        selected = abstract if scope == "abstract" else body
+    if selected["text"] is not None and not any(char.isalpha() for char in selected["text"]):
+        selected = _section(None, "unavailable", "selected section contains no effective text")
+    references = _section("\n".join(lines[ref_start + 1:]) if refs else None,
+                          "available" if refs else "unavailable",
+                          "standalone reference heading found; entries not counted" if refs else "no standalone reference heading")
+    return {"body": body, "abstract": abstract, "reference_list": references, "selected": selected}
 
-def compare(measured, profile):
-    base = BASELINES[profile]
-    print(f"\n=== 对照基线 [{profile}] ===")
-    print(f"{'指标':<28}{'稿件':>10}{'基线':>10}  判定")
-    def cmp(label, val, target, lo=0.5, hi=1.6):
-        if not target or val is None: return
-        r = val / target if target else 0
-        flag = "✓" if lo <= r <= hi else "⚠"
-        print(f"{label:<28}{val:>10}{target:>10}  {flag} ({r:.1f}x)")
-    for k, v in measured.items():
-        tgt = base.get(k)
-        if isinstance(tgt, (int, float)) and v:
-            cmp(k, v, tgt)
-    for pat, tgt in base.get("dens", {}).items():
-        val = measured.get(pat.split("|")[0])
-        if val:
-            cmp(f"密度 {pat.split('|')[0]}", val, tgt)
-    # qualitative reminders
-    notes = {
-        "zh-research": ["材料与方法/结果与分析/讨论 三章齐全？", "结果小节标题即结论？", "基金/通信作者/收稿日期齐全？", "文献中英对照双列？"],
-        "zh-review": ["'本文中系统综述'自指句？", "'以期为…提供理论参考'收束？", "展望章分点（1）（2）（3）？"],
-        "en-research-hpj": ["编号章节（1. Materials and methods）？", "author-year 引用（Liu C 空格）？", "In conclusion 收尾？"],
-        "en-review-hpj": ["'This review highlights…' 自指？", "Conclusions and perspectives 独立章？", "每 2–3 节一个 gap 句？"],
-        "en-nature": ["'Here we show that…' 招牌句？", "无编号章节？", "图 ≥10 幅多面板？", "结尾不写长展望？", "引用上标数字？"],
+
+def han(text):
+    """Han code points (not all characters or English words)."""
+    return sum(1 for char in text if any(lo <= ord(char) <= hi for lo, hi in (
+        (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF),
+        (0x20000, 0x2EBEF), (0x30000, 0x323AF),
+    )))
+
+
+def words(text):
+    """Heuristic Latin tokens; keep alphanumeric gene-like strings together."""
+    return re.findall(r"[A-Za-z][A-Za-z0-9]*(?:['’\-][A-Za-z0-9]+)*", text)
+
+
+def sentence_lengths(text, language):
+    """Heuristic punctuation segmentation, without dropping short valid sentences."""
+    if language == "zh":
+        parts = re.split(r"[。！？!?]+", text)
+        return [length for part in parts if (length := han(part)) > 0]
+    parts = re.split(r"[.!?]+(?:[\"'’”)]*)(?:\s+|$)", text)
+    return [length for part in parts if (length := len(words(part))) > 0]
+
+
+def compare_metric(metric_id, measurement, profile_baseline):
+    """Pure comparison gate. The mapping key is the baseline metric's identity."""
+    def no(reason):
+        return {"comparison_status": "not_compared", "reason": reason}
+
+    if measurement.get("id") != metric_id:
+        return no("metric ID mismatch between measurement and requested metric")
+    if metric_id in MANUAL_METRICS:
+        return no("manual_review metric; passive candidates and structural counts are not comparable")
+    if measurement.get("measurement_status") != "measured":
+        return no("measurement unavailable or manual_review; no reference comparison")
+    if not _finite_number(measurement.get("value")) or measurement["value"] < 0:
+        return no("measurement value must be finite and nonnegative")
+    if profile_baseline.get("comparison_enabled") is not True:
+        return no("profile comparison disabled: " + str(profile_baseline.get("status", "unspecified")))
+    reference = profile_baseline.get("metrics", {}).get(metric_id)
+    if not isinstance(reference, dict):
+        return no("metric ID absent from baseline: " + metric_id)
+    if reference.get("id", metric_id) != metric_id:
+        return no("metric ID mismatch in baseline")
+    if reference.get("status") != "verified":
+        return no("baseline metric status is not verified: " + str(reference.get("status")))
+    for field in ("unit", "scope", "extractor_version", "vocabulary_version"):
+        actual, expected = measurement.get(field), reference.get(field)
+        if not actual or not expected or actual != expected:
+            return no(f"{field} mismatch: measurement={actual!r}, baseline={expected!r}")
+    q25, q75 = reference.get("q25"), reference.get("q75")
+    if not _finite_number(q25) or not _finite_number(q75) or not 0 <= q25 <= q75:
+        return no("invalid or missing q25/q75 reference interval")
+    within = q25 <= measurement["value"] <= q75
+    return {
+        "comparison_status": "within_reference" if within else "outside_reference",
+        "reason": "inside verified Q25–Q75 descriptive interval; not a quality pass" if within else
+                  "outside verified Q25–Q75 descriptive interval; not a quality failure",
     }
-    print("\n定性检查项（人工确认）:")
-    for nt in notes[profile]:
-        print("  [ ] " + nt)
+
+
+def _metric(metric_id, value, numerator, denominator, unit, scope, reason="", status=None):
+    return {
+        "id": metric_id, "value": value, "numerator": numerator, "denominator": denominator,
+        "unit": unit, "scope": scope,
+        "extractor_version": EXTRACTOR_VERSION, "vocabulary_version": VOCABULARY_VERSION,
+        "measurement_status": status or ("measured" if value is not None else "unavailable"),
+        "comparison_status": "not_compared", "reason": reason,
+    }
+
+
+def analyze(text, profile, scope="full", baselines=None):
+    """Build a report without printing/writing; baselines may be injected for tests."""
+    if profile not in PROFILES:
+        raise ValueError("unknown profile: " + profile)
+    if not any(char.isalpha() for char in text):
+        raise CheckError("输入没有有效文字。")
+    baselines = load_baselines() if baselines is None else baselines
+    baseline = baselines["profiles"][profile]
+    language = profile[:2]
+    sections = partition_text(text, scope)
+    selected = sections["selected"]
+    selected_text = selected["text"]
+    metric_scope = "body" if scope == "full" else scope
+    count_fn = han if language == "zh" else lambda value: len(words(value))
+    total = count_fn(selected_text) if selected_text is not None else None
+    lengths = sentence_lengths(selected_text, language) if selected_text is not None else None
+    n_sentences = len(lengths) if lengths is not None else None
+    count_id, average_id, unit = ("han_count", "avg_sentence_han", "han") if language == "zh" else ("word_count", "avg_sentence_words", "words")
+    metrics = {}
+
+    def add(metric_id, value, numerator, denominator, metric_unit, reason="", status=None, at_scope=None):
+        metrics[metric_id] = _metric(metric_id, value, numerator, denominator, metric_unit,
+                                     at_scope or metric_scope, reason or (selected["reason"] if selected_text is None else ""), status)
+
+    add(count_id, total, total, None, unit)
+    add("sentence_count", n_sentences, n_sentences, None, "sentences", "heuristic sentence segmentation; no fixed error bound")
+    add(average_id, sum(lengths) / n_sentences if n_sentences else None,
+        sum(lengths) if lengths is not None else None, n_sentences, unit + "_per_sentence",
+        "heuristic sentence segmentation" if n_sentences else "no measurable sentences or section unavailable")
+    if language == "en":
+        for metric_id, predicate in (("long_sentence_pct", lambda n: n > 30), ("short_sentence_pct", lambda n: n < 10)):
+            count = sum(predicate(n) for n in lengths) if lengths is not None else None
+            add(metric_id, count / n_sentences * 100 if n_sentences else None,
+                count, n_sentences, "percent", "heuristic sentence segmentation; thresholds are strictly >30 and <10 words")
+
+    lexicon = dict(ZH_LEXICON if language == "zh" else EN_LEXICON)
+    if profile == "zh-review":
+        lexicon["self_reference_density"] = r"本文中|本文"
+        lexicon["purpose_density"] = r"以期为|提供理论参考"
+    elif profile == "en-nature":
+        lexicon["notable_density"] = r"notably|strikingly|remarkably|importantly"
+        lexicon["gap_density"] = r"remains|future|warrant"
+    density_unit = "occurrences_per_10000_" + unit
+    for metric_id, pattern in lexicon.items():
+        if language == "en":
+            pattern = r"\b(?:" + pattern + r")\b"
+        count = len(re.findall(pattern, selected_text, re.I)) if selected_text is not None else None
+        value = density_per_10000(count, total) if count is not None else None
+        add(metric_id, value, count, total, density_unit,
+            "lexical occurrences, not semantic judgments" if total else "section unavailable or zero language-token denominator")
+
+    abstract = sections["abstract"]
+    abstract_total = count_fn(abstract["text"]) if abstract["text"] is not None else None
+    add("abstract_han_count" if language == "zh" else "abstract_word_count",
+        abstract_total, abstract_total, None, unit, abstract["reason"], at_scope="abstract")
+    for metric_id, metric_unit, reason in (
+        ("figure_count", "figures", "plain text cannot establish actual figure count; maximum figure number is not a count"),
+        ("table_count", "tables", "plain text cannot establish table count or structure"),
+        ("reference_count", "entries", "bibliography entries require manual verification; citation density is not an entry count"),
+        ("citation_density", density_unit, "citation detection is not reliable enough for automatic measurement"),
+    ):
+        add(metric_id, None, None, None, metric_unit, reason, "manual_review",
+            "reference_list" if metric_id == "reference_count" else metric_scope)
+    if language == "en":
+        add("passive_candidate_density", None, None, None, density_unit,
+            "passive candidate heuristic not implemented: participles/adjectives require manual review (including grown/tired)", "manual_review")
+    for metric_id, measurement in metrics.items():
+        comparison = compare_metric(metric_id, measurement, baseline)
+        measurement["comparison_status"] = comparison["comparison_status"]
+        measurement["reason"] = "; ".join(filter(None, (measurement["reason"], comparison["reason"])))
+
+    warnings = [
+        "报告生成成功不表示质量通过；区间内外仅为描述，不是合格/不合格判定。",
+        "分句和词数采用启发式；缩写、小数及版面换行可能影响结果，不承诺固定误差范围。",
+        "仅分析抽取的纯文本；不验证斜体、上下标、表格结构或基因实体，不执行 OCR 或引用自动转换。",
+    ]
+    if not baseline["comparison_enabled"]:
+        warnings.append("基线比较禁用：" + baseline["status"] + "；历史数值未被重新认证。")
+    for key in ("selected", "abstract"):
+        if sections[key]["status"] == "unavailable":
+            warnings.append(key + ": " + sections[key]["reason"])
+    capabilities = {
+        "plain_text": {"status": "supported", "reason": "text extraction and lexical measurements only"},
+        "font_italic_validation": {"status": "unsupported", "reason": "run formatting is not validated"},
+        "superscript_subscript_validation": {"status": "unsupported", "reason": "run formatting is not validated"},
+        "table_structure_validation": {"status": "unsupported", "reason": "table paragraphs can be read; structure is not validated"},
+        "reference_field_integrity": {"status": "manual_review", "reason": "reference fields and entries need manual review"},
+        "gene_entity_validation": {"status": "unsupported", "reason": "no gene-entity validation"},
+        "ocr": {"status": "unsupported", "reason": "no OCR"},
+        "automatic_citation_conversion": {"status": "unsupported", "reason": "read-only; no citation conversion"},
+    }
+    return {
+        "schema_version": SCHEMA_VERSION, "extractor_version": EXTRACTOR_VERSION,
+        "vocabulary_version": VOCABULARY_VERSION, "profile": profile, "scope": scope,
+        "metrics": metrics, "capabilities": capabilities, "warnings": warnings,
+        "sections": {key: {k: v for k, v in section.items() if k != "text"} for key, section in sections.items()},
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Read-only plain-text style measurements; exit 0 means a report, not quality approval.")
+    parser.add_argument("path", type=Path, help="input .docx, .pdf or strict UTF-8(-sig) .txt")
+    parser.add_argument("--profile", required=True, choices=PROFILES)
+    parser.add_argument("--scope", choices=SCOPES, default="full",
+                        help="full requires body boundaries; body/abstract/excerpt explicitly describe the supplied text")
+    parser.add_argument("--json", action="store_true", help="emit exactly one JSON report on stdout")
+    args = parser.parse_args(argv)
+    try:
+        # Third-party extractor diagnostics must not corrupt JSON stdout.
+        diagnostics = io.StringIO()
+        with (contextlib.redirect_stdout(diagnostics), contextlib.redirect_stderr(diagnostics),
+              warnings.catch_warnings(record=True) as captured):
+            warnings.simplefilter("always")
+            baselines = load_baselines()
+            text = extract_text(args.path)
+            report = analyze(text, args.profile, args.scope, baselines)
+        report["warnings"].extend(f"{item.category.__name__}: {item.message}" for item in captured)
+        if diagnostics.getvalue().strip():
+            report["warnings"].append("extractor diagnostics: " + diagnostics.getvalue().strip())
+        if args.path.suffix.lower() == ".pdf":
+            report["warnings"].append("PDF 文本顺序和版面需人工确认；未执行 OCR。")
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False, allow_nan=False))
+        else:
+            print(f"profile={args.profile} scope={args.scope} (report only; not a quality verdict)")
+            for metric_id, metric in report["metrics"].items():
+                print(f"{metric_id}: {metric['value']} {metric['unit']} [{metric['measurement_status']}; {metric['comparison_status']}] {metric['reason']}")
+            for warning in report["warnings"]:
+                print("Warning: " + warning)
+        return 0
+    except Exception as exc:
+        print("check: " + " ".join(str(exc).split()), file=sys.stderr)
+        return 1
+
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    path = None; profile = None
-    i = 0
-    while i < len(args):
-        if args[i] == "--profile": profile = args[i + 1]; i += 2
-        elif args[i] == "--json": i += 1
-        else: path = args[i]; i += 1
-    if not path or not profile or profile not in BASELINES:
-        print("用法: check.py <稿件路径> --profile <zh-research|zh-review|en-research-hpj|en-review-hpj|en-nature> [--json]")
-        sys.exit(1)
-    text = extract_text(path)
-    measured, t = analyze(text, profile)
-    print(f"稿件: {path} | profile: {profile}")
-    for k, v in measured.items(): print(f"  {k}: {v}")
-    compare(measured, profile)
+    raise SystemExit(main())
