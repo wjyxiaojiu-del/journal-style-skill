@@ -53,6 +53,29 @@ HEADING_LABELS = {
 MANUAL_METRICS = {"passive_candidate_density", "figure_count", "table_count",
                   "reference_count", "citation_density"}
 
+# Heuristic review-writing signals. These are lexical leads, not scores, not a
+# pass/fail gate, and not journal requirements. They never feed compare_metric.
+REVIEW_SIGNAL_VERSION = "review-signals-v1"
+REVIEW_SIGNAL_PROFILES = {"zh-review", "zh-generic"}
+REVIEW_SIGNAL_DISCLAIMER = (
+    "启发式线索：仅提示可复查的写作现象，不打分、不判合格/不合格、不构成期刊要求；"
+    "命中不等于缺陷，未命中不等于通过。"
+)
+REVIEW_SIGNAL_PATTERNS = {
+    "paragraph_tail_summary_rate": r"可见|综上所述|综上|总体而言|这些差异表明|这表明|由此可见|总而言之",
+    "defensive_hedge_rate": (r"不宜.{0,12}外推|不可.{0,12}外推|不可直接混淆|仅\s*\d+\s*次重复"
+                             r"|未设.{0,15}对照|需结合.{0,20}加以判读|难以独立解释|尚难拆分"),
+    "weak_transition_opener_rate": r"此外|同时|另外|值得注意的是|需要指出的是|进一步地|与此同时|除此之外",
+}
+REVIEW_SIGNAL_NOTES = {
+    "paragraph_tail_summary_rate": "段末句命中机械总结口癖；句按 。！？ 切分（不切 ；），仅看最后一句",
+    "defensive_hedge_rate": "段内命中审计式叠甲措辞；单条方法学局限本身合法，成片出现才需复查",
+    "weak_transition_opener_rate": "段首 12 字内命中空洞转场词；真实逻辑衔接不需要这些词开场",
+    "long_sentence_rate": "候选段落内按 。！？ 切分后汉字数 >50 的句子占比；阈值是启发式，不是刊规",
+}
+REVIEW_SIGNAL_IDS = ("paragraph_tail_summary_rate", "defensive_hedge_rate",
+                     "weak_transition_opener_rate", "long_sentence_rate")
+
 
 class CheckError(Exception):
     """An input or baseline error safe to present without a traceback."""
@@ -150,14 +173,13 @@ def extract_text(path):
             if body is None:
                 raise CheckError("DOCX 缺少正文 word/document.xml body。")
             def paragraph_nodes(element):
-                # Nested paragraphs are handled separately by body.iter().
+                # Nested paragraphs are handled separately by nested_paragraphs().
                 for child in element:
                     if child.tag != W + "p":
                         yield child
                         yield from paragraph_nodes(child)
 
-            paragraphs = []
-            for paragraph in body.iter(W + "p"):
+            def paragraph_text(paragraph):
                 parts = []
                 for node in paragraph_nodes(paragraph):
                     if node.tag == W + "t":
@@ -166,8 +188,42 @@ def extract_text(path):
                         parts.append("\n")
                     elif node.tag == W + "tab":
                         parts.append("\t")
-                paragraphs.append("".join(parts))
-            text = "\n".join(paragraphs)
+                return "".join(parts)
+
+            def nested_paragraphs(paragraph):
+                # Text boxes sit inside a run of their host paragraph; emit them
+                # once, right after the host, instead of dropping or doubling them.
+                return [node for node in paragraph.iter(W + "p") if node is not paragraph]
+
+            def table_lines(table):
+                # One line per row, cells separated by a tab. A table cell must
+                # never become a standalone line: bilingual headers routinely
+                # carry a lone "References" cell that would read as a heading.
+                # Line breaks inside a cell are folded to spaces for the same
+                # reason, so a row cannot be split back into several lines.
+                lines = []
+                for row in table.findall(W + "tr"):
+                    cells = []
+                    for cell in row.findall(W + "tc"):
+                        joined = " ".join(
+                            value for value in (paragraph_text(p) for p in cell.iter(W + "p")) if value
+                        )
+                        cells.append(re.sub(r"[\t\n]+", " ", joined))
+                    lines.append("\t".join(cells))
+                return lines
+
+            def block_lines(element):
+                for child in element:
+                    if child.tag == W + "p":
+                        yield paragraph_text(child)
+                        for nested in nested_paragraphs(child):
+                            yield paragraph_text(nested)
+                    elif child.tag == W + "tbl":
+                        yield from table_lines(child)
+                    else:
+                        yield from block_lines(child)
+
+            text = "\n".join(block_lines(body))
         else:
             try:
                 import fitz
@@ -191,7 +247,9 @@ def _heading_kind(line):
     compact = re.sub(r"\s+", "", line).casefold()
     labels = "|".join(HEADING_LABELS)
     number = r"(?:\d+(?:\.\d+)*|[ivxlcdm]+|[一二三四五六七八九十百]+)[.)、．]?"
-    match = re.fullmatch(r"(?:" + number + r"|\[\d+\]|\(\d+\)|（\d+）)?(" + labels + r")[:：]?", compact)
+    # Bilingual headings such as 参考文献（References） are still standalone headings.
+    gloss = r"(?:[（(][^（）()]{1,40}[）)])?"
+    match = re.fullmatch(r"(?:" + number + r"|\[\d+\]|\(\d+\)|（\d+）)?(" + labels + r")[:：]?" + gloss, compact)
     return HEADING_LABELS[match.group(1)] if match else None
 
 
@@ -268,6 +326,117 @@ def sentence_lengths(text, language):
         return [length for part in parts if (length := han(part)) > 0]
     parts = re.split(r"[.!?]+(?:[\"'’”)]*)(?:\s+|$)", text)
     return [length for part in parts if (length := len(words(part))) > 0]
+
+
+def _zh_sentences(paragraph):
+    # "；" does not end a sentence: splitting on it would cut a knotted long
+    # sentence into short pieces and hide exactly what the signal looks for.
+    return [part.strip() for part in re.split(r"[。！？!?]+", paragraph) if part.strip()]
+
+
+def _candidate_paragraphs(text, min_han=15):
+    """Body-like paragraphs only: skip headings, captions and table rows.
+
+    Conservative on purpose: a line needs >=15 Han characters and at least one
+    sentence punctuation mark. Headings and caption lines are dropped, so the
+    denominator is paragraphs, not visual lines. Table rows are emitted as one
+    tab-joined line by the DOCX extractor and are dropped here, because a row
+    of cells is not a prose paragraph.
+    """
+    paragraphs = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if "\t" in line:
+            continue
+        if han(line) < min_han:
+            continue
+        if not re.search(r"[。！？；]", line):
+            continue
+        if re.match(r"^\s*(?:图|表|Fig\.?|Table)\s*\d+", line):
+            continue
+        paragraphs.append(line)
+    return paragraphs
+
+
+def _snippet(text, limit=48):
+    flat = " ".join(text.split())
+    return flat if len(flat) <= limit else flat[:limit] + "…"
+
+
+def review_signals(text, profile, scope="body"):
+    """Heuristic review-writing leads; never a score and never compared."""
+    base = {
+        "version": REVIEW_SIGNAL_VERSION, "scope": scope,
+        "disclaimer": REVIEW_SIGNAL_DISCLAIMER, "signals": {},
+    }
+    if profile not in REVIEW_SIGNAL_PROFILES:
+        base.update({
+            "status": "not_applicable",
+            "reason": "review_signals 仅对中文综述（zh-review / zh-generic）生成；其他 profile 不适用",
+            "paragraph_count": None, "sentence_count": None,
+        })
+        return base
+    if text is None or not any(char.isalpha() for char in text):
+        base.update({
+            "status": "unavailable", "reason": "选中范围内没有可分析文本",
+            "paragraph_count": None, "sentence_count": None,
+        })
+        return base
+    paragraphs = _candidate_paragraphs(text)
+    if not paragraphs:
+        base.update({
+            "status": "unavailable",
+            "reason": "未识别到正文段落（需 >=15 汉字且含句末标点）",
+            "paragraph_count": 0, "sentence_count": 0,
+        })
+        return base
+
+    sentences = [(index, sentence) for index, paragraph in enumerate(paragraphs)
+                 for sentence in _zh_sentences(paragraph)]
+    tails = {key: 0 for key in ("paragraph_tail_summary_rate", "defensive_hedge_rate",
+                                "weak_transition_opener_rate")}
+    examples = {key: [] for key in REVIEW_SIGNAL_PATTERNS}
+    for index, paragraph in enumerate(paragraphs):
+        tail = _zh_sentences(paragraph)[-1] if _zh_sentences(paragraph) else paragraph
+        if re.search(REVIEW_SIGNAL_PATTERNS["paragraph_tail_summary_rate"], tail):
+            tails["paragraph_tail_summary_rate"] += 1
+            examples["paragraph_tail_summary_rate"].append(f"第{index + 1}段末：{_snippet(tail)}")
+        if re.search(REVIEW_SIGNAL_PATTERNS["defensive_hedge_rate"], paragraph):
+            tails["defensive_hedge_rate"] += 1
+            examples["defensive_hedge_rate"].append(f"第{index + 1}段：{_snippet(paragraph)}")
+        if re.match(r"^\s*(?:" + REVIEW_SIGNAL_PATTERNS["weak_transition_opener_rate"] + r")",
+                    paragraph[:12]):
+            tails["weak_transition_opener_rate"] += 1
+            examples["weak_transition_opener_rate"].append(f"第{index + 1}段首：{_snippet(paragraph)}")
+    long_hits = [(index, sentence) for index, sentence in sentences if han(sentence) > 50]
+    examples["long_sentence_rate"] = [
+        f"第{index + 1}段：{_snippet(sentence)}" for index, sentence in long_hits
+    ]
+
+    def signal(key, numerator, denominator):
+        return {
+            "value": round(numerator / denominator * 100, 1) if denominator else None,
+            "numerator": numerator, "denominator": denominator,
+            "unit": "percent", "note": REVIEW_SIGNAL_NOTES[key],
+            "examples": examples[key][:3], "examples_total": len(examples[key]),
+            "measurement_status": "measured" if denominator else "unavailable",
+        }
+
+    base.update({
+        "status": "measured",
+        "reason": "启发式字面命中统计；分母为可识别正文段落数（长句信号为句子数）",
+        "paragraph_count": len(paragraphs), "sentence_count": len(sentences),
+        "signals": {
+            "paragraph_tail_summary_rate": signal("paragraph_tail_summary_rate",
+                                                  tails["paragraph_tail_summary_rate"], len(paragraphs)),
+            "defensive_hedge_rate": signal("defensive_hedge_rate",
+                                           tails["defensive_hedge_rate"], len(paragraphs)),
+            "weak_transition_opener_rate": signal("weak_transition_opener_rate",
+                                                  tails["weak_transition_opener_rate"], len(paragraphs)),
+            "long_sentence_rate": signal("long_sentence_rate", len(long_hits), len(sentences)),
+        },
+    })
+    return base
 
 
 def compare_metric(metric_id, measurement, profile_baseline):
@@ -395,6 +564,8 @@ def analyze(text, profile, scope="full", baselines=None):
     ]
     if not baseline["comparison_enabled"]:
         warnings.append("基线比较禁用：" + baseline["status"] + "；历史数值未被重新认证。")
+    if profile in REVIEW_SIGNAL_PROFILES:
+        warnings.append("review_signals 为启发式写作线索，不打分、不判合格；命中不等于缺陷。")
     for key in ("selected", "abstract"):
         if sections[key]["status"] == "unavailable":
             warnings.append(key + ": " + sections[key]["reason"])
@@ -412,6 +583,7 @@ def analyze(text, profile, scope="full", baselines=None):
         "schema_version": SCHEMA_VERSION, "extractor_version": EXTRACTOR_VERSION,
         "vocabulary_version": VOCABULARY_VERSION, "profile": profile, "scope": scope,
         "metrics": metrics, "capabilities": capabilities, "warnings": warnings,
+        "review_signals": review_signals(selected_text, profile, metric_scope),
         "sections": {key: {k: v for k, v in section.items() if k != "text"} for key, section in sections.items()},
     }
 
@@ -444,6 +616,13 @@ def main(argv=None):
             print(f"profile={args.profile} scope={args.scope} (report only; not a quality verdict)")
             for metric_id, metric in report["metrics"].items():
                 print(f"{metric_id}: {metric['value']} {metric['unit']} [{metric['measurement_status']}; {metric['comparison_status']}] {metric['reason']}")
+            signals = report.get("review_signals", {})
+            if signals.get("status") == "measured":
+                print("review_signals (heuristic leads; not a score, not a verdict):")
+                for name, item in signals["signals"].items():
+                    print(f"  {name}: {item['value']}% ({item['numerator']}/{item['denominator']}) {item['note']}")
+                    for example in item["examples"]:
+                        print(f"    - {example}")
             for warning in report["warnings"]:
                 print("Warning: " + warning)
         return 0

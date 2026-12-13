@@ -483,5 +483,92 @@ xmlns:v="urn:schemas-microsoft-com:vml"><w:body><w:p>{before}
                 self.assertEqual(text, expected)
 
 
+class ReviewSignalTests(unittest.TestCase):
+    """Heuristic review leads: additive, read-only, never a score or a gate."""
+
+    TAIL = ("蜡质决定果面光泽。蓝莓果霜由晶体散射形成。可见，晶体结构决定光学表现。\n"
+            "苹果蜡质以烷烃为主。不同品种组分差异明显。这些差异表明，组分具有品种特异性。\n"
+            "梨果皮蜡质含量较高。可见，贮藏改变蜡质结构。但机理仍不明确。\n"
+            "番茄果实角质层较薄。转录因子调控蜡质合成。MYB 家族参与其中。")
+    HEDGE = ("蓝莓果霜由晶体散射形成。该试验仅 3 次重复，未设模拟剥离对照，结论不宜简单跨物种外推。\n"
+             "苹果蜡质以烷烃为主。不同品种组分差异明显。")
+    OPENER = ("苹果蜡质以烷烃为主。不同品种组分差异明显。\n"
+              "此外，梨果皮蜡质含量较高。贮藏期发生重构。\n"
+              "同时，番茄角质层较薄。转录因子参与调控。")
+    LONG = "本研究" + "蜡质" * 30 + "。结论明确。"
+
+    def test_R01_signals_are_percentages_with_denominators(self):
+        data = CHECK.review_signals(self.TAIL, "zh-review")
+        self.assertEqual(data["status"], "measured")
+        self.assertEqual(data["version"], "review-signals-v1")
+        self.assertEqual(data["paragraph_count"], 4)
+        self.assertEqual(set(data["signals"]), set(CHECK.REVIEW_SIGNAL_IDS))
+        for name, item in data["signals"].items():
+            with self.subTest(signal=name):
+                self.assertEqual(item["unit"], "percent")
+                self.assertGreaterEqual(item["value"], 0)
+                self.assertLessEqual(item["value"], 100)
+                self.assertLessEqual(item["numerator"], item["denominator"])
+                self.assertLessEqual(len(item["examples"]), 3)
+                self.assertIn("note", item)
+
+    def test_R02_tail_summary_rate_counts_only_last_sentence(self):
+        data = CHECK.review_signals(self.TAIL, "zh-review")
+        item = data["signals"]["paragraph_tail_summary_rate"]
+        self.assertEqual((item["numerator"], item["denominator"], item["value"]), (2, 4, 50.0))
+        self.assertTrue(all("段末" in example for example in item["examples"]))
+
+    def test_R03_defensive_hedge_rate(self):
+        item = CHECK.review_signals(self.HEDGE, "zh-review")["signals"]["defensive_hedge_rate"]
+        self.assertEqual((item["numerator"], item["denominator"], item["value"]), (1, 2, 50.0))
+
+    def test_R04_weak_transition_opener_rate(self):
+        item = CHECK.review_signals(self.OPENER, "zh-review")["signals"]["weak_transition_opener_rate"]
+        self.assertEqual((item["numerator"], item["denominator"], item["value"]), (2, 3, 66.7))
+
+    def test_R05_long_sentence_rate_uses_sentence_denominator(self):
+        data = CHECK.review_signals(self.LONG, "zh-review")
+        item = data["signals"]["long_sentence_rate"]
+        self.assertEqual((item["numerator"], item["denominator"], item["value"]), (1, 2, 50.0))
+        self.assertEqual(item["denominator"], data["sentence_count"])
+
+    def test_R06_scope_of_applicability_is_explicit(self):
+        for profile in ("en-generic", "en-review-hpj", "zh-research"):
+            with self.subTest(profile=profile):
+                data = CHECK.review_signals(self.TAIL, profile)
+                self.assertEqual(data["status"], "not_applicable")
+                self.assertEqual(data["signals"], {})
+        self.assertEqual(CHECK.review_signals("短句。", "zh-review")["status"], "unavailable")
+        self.assertEqual(CHECK.review_signals(None, "zh-review")["status"], "unavailable")
+
+    def test_R07_additive_only_metrics_and_schema_unchanged(self):
+        report = CHECK.analyze(self.TAIL, "zh-review", "body")
+        self.assertEqual(report["schema_version"], "1.0")
+        self.assertIn("review_signals", report)
+        self.assertNotIn("review_signals", report["metrics"])
+        self.assertNotIn("passed", report)
+        self.assertNotIn("score", report)
+        self.assertNotIn("score", report["review_signals"])
+        for metric_id in ("han_count", "avg_sentence_han", "sentence_count",
+                          "figure_count", "table_count", "reference_count", "citation_density"):
+            self.assertIn(metric_id, report["metrics"])
+        for metric in report["metrics"].values():
+            self.assertEqual(metric["comparison_status"], "not_compared")
+
+    def test_R08_cli_json_carries_signals_without_writing(self):
+        with tempfile.TemporaryDirectory(prefix="journal-style-signals-") as temp:
+            path = Path(temp) / "草稿.txt"
+            path.write_text(self.TAIL, encoding="utf-8-sig")
+            before = hashlib.sha256(path.read_bytes()).hexdigest()
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                status = CHECK.main([str(path), "--profile", "zh-review", "--scope", "body", "--json"])
+            report = json.loads(stdout.getvalue())
+            self.assertEqual(status, 0)
+            self.assertEqual(report["review_signals"]["status"], "measured")
+            self.assertEqual(report["review_signals"]["signals"]["paragraph_tail_summary_rate"]["value"], 50.0)
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

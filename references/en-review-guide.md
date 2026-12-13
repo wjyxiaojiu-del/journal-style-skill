@@ -1,115 +1,62 @@
-# 英文综述写作建议 · HPJ / HR / PBT（历史集合标称 64 篇）
-**历史依据**：2021–2026 年三刊集合标称 64 篇（HPJ 20、HR 26、PBT 18；旧记录约 90 万词）。篇目分类与全部遗留统计本轮未复核，不等于每指标有效样本或当前刊规，不能作为自动合格阈值。
-**可选来源线索**：英文综述集合及 `文献总目录.csv`，位置由用户提供；本轮未确认其存在或可访问。
+# 英文综述写作建议 · HPJ / HR / PBT
 
-遵守 `../SKILL.md` 科学事实边界与优先级。具体刊规须检索官网确认；下列模板、句长、密度和图数均非绑定建议，不为配额补 gap、衔接词、文献或实验。目标不明采用通用植物学建议，不默认 HPJ。
+> 以下为历史语料观察参考，具体格式以目标期刊现行作者指南为准，不得为模板补造事实或引用。
 
----
+三刊分开处理。HPJ 已核验 author-year（2026-11-22），摘要 200–300 words；HR/PBT 的引用、摘要、图表要求以官网为准。未确认前保留原稿格式，不按出版商或发表实例推定，也不把 HPJ 规则套给 HR/PBT。三刊选题侧重不同，但不凭刊名改科学判断；目标不明用通用植物学建议。
 
-## 一、历史量化观察（未核验；频次旧口径为每万词）
+## 一、结构（可选，不配额）
 
-| 指标 | HPJ | HR | PBT | 使用边界 |
-|------|----:|----:|----:|------|
-| 平均句长（词） | 21.3 | 19.7 | 19.3 | 不设固定句长，清楚的长短句均可保留 |
-| 长句占比（>30词） | 16.2% | 15.1% | 16.7% | 按复杂度检查，不按比例拆句 |
-| 被动语态 | 37.3 | 47.0 | 38.5 | 按施事与信息焦点选择 |
-| **This review 自指** | 1.8 | 3.2 | 1.9 | 自指可选，不补句凑数 |
-| 展望/缺口密度 | 2.3 | **5.2** | 2.5 | 只保留有依据的 gap，无节数配额 |
-| Moreover 系 | **11.8** | 9.5 | 11.7 | 真实递进需要时才用 |
-| However | 5.9 | **7.6** | 6.8 | 不凭频率制造转折 |
-| Therefore 系 | 4.9 | 5.1 | 9.4 | 因果/推论关系须有依据 |
-| Notably 系 | 1.8 | **3.0** | 0 | 不为强调而增强结论 |
-| we | 1.4 | 4.3 | 1.1 | 施事正确即可，无密度要求 |
-| 引用（作者-年份计数） | **79.3** | 数字上标观察* | 75.0 | 不将 a-y 计数套用 HR，不补引文 |
-| 摘要（词；未核验历史值） | 198 | 189 | 214 | HPJ 当前为 200–300 词，见 `../SKILL.md` §7.2；HR/PBT 当前要求待核验 |
-| 图（幅） | 3 | 4 | 5 | 按内容需要，不设图数配额 |
+1 Introduction：背景 1–2 段；只写原稿已有的 gap；自指句可选，带结构预告即可。
+2–4 主题分述：按对象轴或过程轴组织；每节末小结可选，不强行凑节。
+5 Application / biotechnology：有应用内容才写。
+6 Conclusions and perspectives / Future directions：可独立可合并；只收束真问题，不重复摘要。
 
-\* 引用样式状态（不以历史观察硬路由）：
-- **HPJ**：author-year，已于 2026-11-22 经官网核验；见 `../SKILL.md` §7.2。
-- **HR / PBT**：历史分别观察为数字上标 / author-year，当前官网要求待核验；核验前保留原稿引用格式，不据历史观察自动转换，也不因出版商或 en-nature 聚合推定格式。
+不为节数、篇幅、图数补内容；已有且清楚的段序可以不改。综述不套用研究论文的 Materials and Methods；方法学综述保留检索与纳入标准。
 
-## 二、历史样本文体线索（不推断期刊硬要求）
+## 二、摘要（四步，非模板）
 
-- **HPJ**：旧样本有较工整骨架，Moreover 记录 11.8、引用约 79/万词；不据此默认其为其他目标的格式模板。
-- **HR**：旧记录 gap 5.2、However 7.6，可供观察问题组织方式；不能为“批判性”补未证实缺口。
-- **PBT**：旧句长 19.3 词，部分主题面向采后应用；不据此压缩所有句子或补应用结论。
+背景 1–2 句 → 自指 1 句（可选）→ 分面 3–5 句 → 展望 1–2 句。
 
-## 三、章节骨架（可选，按原有内容取舍）
+背景句写清产业或科学问题，不用 "With the development of…" 起兴；结果句给方向与代表性数值；结论句只写原稿支持的判断。
 
-```
-1 Introduction
-  ├ 背景（产业/科学意义，1–2 段）
-  ├ Gap 指认（"Although …, … remains poorly understood"）
-  └ 自指句（"In this review, we …"，带全文结构预告）
-2–4 主题分述（按对象轴或过程轴；每节末一句小结）
-5 Application / biotechnology（怎么用）
-6 Conclusions and perspectives / Future directions（独立成章）
-```
+自指可用 "This review focuses on…" / "In this review, we synthesize… with emphasis on…"；comprehensive、mechanisms 等词只在范围支持时用。
 
-- 历史展望章标题可见 *Conclusions and perspectives* / *Future directions* / *Open questions* / *Knowledge gaps*；可独立或合并，不为章节补内容。
-- 已有且有依据的 Gap 可组织为 "Although significant progress has been made in understanding X, the regulatory … remains …"；不是标配缺口句。
+系统综述/元分析保留检索方法与汇总数据；叙述性综述不伪装成新实验。HPJ 200–300 words；HR/PBT 查官网。
 
-## 四、摘要范式（旧记录 190–230 词；四步仅供组织）
+## 三、句式与衔接（只表达原有内容）
 
-下列句数与措辞非配额，comprehensive、mechanisms、future studies 等只在原文内容支持时使用；系统综述的方法/汇总数据不应删除。
+- 缺口句：…remains poorly understood / elusive / unclear；An open question is whether…；…warrants further investigation…
+- 自指四式：This review focuses on… / highlights… / aims to… / In this review, we synthesize…；按实际工作选，不堆叠。
+- 收束：Taken together, … / Collectively, … / In conclusion, …；按逻辑用，不按刊名硬套。
+- 递进、转折、因果：Moreover / However / Therefore 等只在关系成立时用；没有连接词但逻辑清楚，保持原样。
+- may、suggest、indicate 不因风格偏好升级为 show、confirm、demonstrate；证据强度按原稿（完整 7 级动词阶梯与留删判据见 `anti-defensive-calibration.md`）。
 
-1. 背景 1–2 句（产业痛点 / 术语定义 / 功能站位）：
-   - "Cold-induced sweetening (CIS) in potato tubers represents a significant challenge for the potato processing industry…"
-   - "Fruit cuticular wax serves as an important barrier against postharvest deterioration."
-2. **自指 1 句**（带结构预告）：
-   - "This comprehensive review integrates current understanding of CIS mechanisms, from pre-harvest factors through molecular regulation…"
-   - "In this review, we synthesize recent advances in … genomics with emphasis on three interrelated themes."
-3. 分方面概括 3–5 句
-4. 展望 1–2 句（"Finally, we propose / Future studies should …"）
+## 四、引用与图表
 
-## 五、句式库（历史摘录，出处未逐条核验）
+- HPJ 已核验 author-year；PBT 历史观察为 author-year；HR 历史观察为数字上标；当前以官网为准。未取得完整引文—书目映射前不转换，quick 档不转换。
+- HPJ 文后按作者字母顺序，必要时再按年份排序；研究论文结构为引言（不要求标题）、材料方法、结果、讨论，Conclusions 可选；正文分节编号，摘要不编号；不把研究章节强加给综述。
+- 图表按内容需要组织；不设图数、表数配额。机制图可整合过程流向，表格承担细节；图注自明，表头带单位与统计定义，不把补充图当正图凑数；来源须可追溯，不为图数补机制。
 
-仅用于表达原有内容，不能把频次次序当证据强度次序；may、suggest 等不因风格偏好而升级。缺口、技术路线和文献判断未提供时只提作者确认项，不自动加入正文。
+## 五、反防御性写作
 
-**自指四式：**
-- "This review focuses on the utilization of … in enhancing …"
-- "This review highlights recent biotechnological innovations offering sustainable solutions for …"
-- "This review aims to elucidate the mechanisms underlying …"
-- "In this review, we synthesize/examine/summarize … with emphasis on …"
+1. 段首给生物学趋势或机制推进，把物种、器官、处理条件或验证体系直接内置在主句里（既防误读又避免自我拆台式叠甲），不在每段末尾挂 "only 3 replicates" "control missing" "cannot be extrapolated" 之类审计句；真局限集中到小节末或展望。用四层留删判据区分必要科学限定与五类叠甲（情态叠加、从句嵌套、转折堆叠、括号补丁、否定回旋），不因“去 AI 味”删掉连接 `A→B` 的论证桥梁；核心证据缺口在关键争议处可用简洁边界句交代，不做无对象兜底。
+2. 单篇的 n、mean ± SD、次要化合物个数、处理小数移入表格；正文留能支撑判断的代表性数值。
+3. 每段紧扣小节标题；跑题的基因/通路例子删除或移位，不靠过渡句硬留。
+4. 正文、图、表不互相复读；图讲整合流向，表放结构化细节，正文提炼规律与矛盾。
+5. 展望写具体瓶颈与下一步实验，不重复摘要或全文结论；真局限写清物种、处理、样本量与外推范围，不写成泛泛的“需谨慎解读”。
 
-**证据动词旧频次序**（未核验，非替换梯队）：showed > observed > found > reported > identified > revealed > indicated > confirmed > demonstrated > suggested；各词证据含义不同，不按频率互换。
+## 六、微观去 AI 味 4 条
 
-**缺口句（展望段心脏）：**
-- "…remains poorly understood / elusive / to be elucidated / unclear"
-- "An open question is whether …" / "A key knowledge gap concerns …"
-- "…warrants further investigation across species and developmental stages"
-- "Future studies should (validate / explore / prioritize) …"
+- 禁空泛套话：comprehensive、systematic、in-depth、crucial、novel 等，没有具体范围或证据就删；改成对象、变量、条件、机制。
+- 反机械对称：不要每节 "Firstly / Secondly / Finally" 或 "on one hand / on the other hand" 平均用力；按重要性定详略。
+- 禁滥用括号引号：括号只装文献、学名、缩写、单位、图表号；引号只用于直接引语或正在讨论的术语，不拿引号做强调。
+- 严禁编造数据与文献：样本量、百分比、P 值、基因名、文献题录必须来自原稿或一手原文（冲突时以原文为准）；缺失处标“待补充/待作者确认”，绝不为充实而编造。
 
-**收束：**
-- "Taken together, these findings suggest …"（HR 偏好）
-- "In conclusion, …"（HPJ/PBT）
-- "Collectively, …"
+## 七、交稿前检查
 
-**段落衔接（按真实逻辑，不设密度上下限）：**
-- 递进：Moreover / Furthermore / In addition / Additionally
-- 转折：However / Nevertheless
-- 因果/推论：Therefore / Thus / Consequently（关系须有证据）
-- 标注：Notably / Interestingly / Strikingly / Importantly（必要时才用）
-- 旧建议频段 8–12、5–8、4–6、1.5–2.5/万词仅作历史记录，未核验且不用于验收；没有衔接词但逻辑清楚的段落保持原样。
-
-## 六、引用与图表建议（刊规待核验）
-
-- 旧记录综述引用约研究论文 2–3 倍、HPJ 约 79 次/万词、文献量 70–150 篇；不是每句挂引用或补文献的要求。
-- HPJ/PBT 历史观察为 author-year，如 "(Liu C et al., 2023)"；是否带首字母依具体刊规。已有书目确认姓名后才修 LiuC → Liu C。
-- HR 历史观察为数字上标，不能路由为 HPJ/PBT 的 a-y。转换前核验官网并取得完整映射；quick 不转换，缺书目只建议。
-- 图 3–5 幅、表 1–3 个是旧样本记录；机制整合图、流程图、跨研究对比表可作组织参考，来源列须可追溯，不能为图数补机制。
-
-## 七、写作自查清单（写完过一遍）
-
-- [ ] 综述范围与结构预告相符；无须强制自指句
-- [ ] 原有 gap 与未来方向有依据，不为节数配额补缺口
-- [ ] 逻辑衔接清楚，未插入无依据递进、转折或因果
-- [ ] 展望是否独立按内容与已核验刊规，原有合理合并可保留
-- [ ] 句长与语态服务可读性，未按历史频率强改
-- [ ] 摘要保留体裁所需的原有内容，具体字数查官网
-- [ ] 引文与书目对应，未因密度新增/删除引用
-- [ ] 基因实体、数字、否定、比较对象、证据强度保持不变
-
----
-
-*可选历史来源名：`review-style-v2.json`、`download-progress.json`；非当前包内必需文件，本轮未确认存在或可访问。*
+- [ ] 结构预告与正文范围一致；自指句可有可无。
+- [ ] 摘要保留系统综述的方法与汇总数据；未把综述写成原始实验。
+- [ ] 引文样式按目标刊确认；HR/PBT 未自动转换。
+- [ ] 图表按内容组织，正文未逐条复述表格。
+- [ ] 局限没有变成每段审计句；展望落在真瓶颈。
+- [ ] 基因、数字、否定、比较对象、证据强度未变。
